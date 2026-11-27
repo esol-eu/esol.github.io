@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You’re hired – Episode 9</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#144070;--bg:#eff6fa;--card:#fff;--teal:#2e73b8;--tealbg:#e1edf8;--amber:#fcb900;--ok:#17703f;--okbg:#e0f4e8;--bad:#b42318;--badbg:#fde8e6;--line:#d8d8d8}
+@media (prefers-color-scheme:dark){:root{--ink:#eaf2fb;--bg:#0e2238;--card:#14304f;--teal:#8ed1fc;--tealbg:#1c3f63;--ok:#6fdc9c;--okbg:#14352a;--bad:#ff9a8f;--badbg:#3d1d1a;--line:#2c5078}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3,button,select,label,.ui{font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif}
+header{background:#fff;color:#144070;border-bottom:6px solid #2e73b8}header .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-top:12px;padding-bottom:12px}.brand{padding:0;flex:none}.logo{height:60px;width:auto;display:block}.hero{flex:1 1 260px}#spell{width:22px;height:22px;margin:0 6px 0 0;vertical-align:middle}.chk{display:flex;align-items:center;min-height:44px;font-weight:bold;font-size:.95rem}
+header h1{margin:0 0 4px;font-size:1.45rem}header p{margin:0;font-size:.95rem}header h1,header p{font-family:Roboto,Helvetica,Arial,sans-serif;color:#144070}
+.wrap{max-width:860px;margin:0 auto;padding:0 12px}
+#warn{background:#fcb900;color:#144070;padding:10px 14px;font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif;font-size:.95rem;display:none}
+#warn button{margin-left:10px;min-height:32px;padding:2px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin:14px 0}
+.bar label{display:block;font-size:.85rem;font-weight:bold}
+select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:5px;padding:7px 9px;max-width:100%}
+select{font-size:.95rem;min-height:44px}
+textarea{width:100%;min-height:90px}
+#score{font-weight:bold;font-size:1.1rem;margin-left:auto;min-height:44px;display:flex;align-items:center}
+button{font-size:.95rem;min-height:44px;padding:8px 16px;border-radius:5px;border:2px solid var(--teal);background:var(--card);color:var(--teal);cursor:pointer;font-weight:bold}
+button.pri{background:var(--teal);color:#fff}
+h1,h2,h3{font-weight:600}button{transition:.3s;font-weight:500}button:hover:not(:disabled){background:var(--tealbg)}button.pri:hover:not(:disabled){background:var(--ink);color:var(--card)}
+@media (prefers-color-scheme:dark){button.pri{color:#0e2238}}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+nav[role=tablist]{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+nav button{border-radius:6px 6px 0 0;border-color:var(--line);color:var(--ink);background:var(--bg)}
+nav button[aria-selected=true]{background:var(--card);border-color:var(--teal);border-bottom-color:var(--card);color:var(--teal)}
+.panel,.sub{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);padding:16px;margin-bottom:30px;border-radius:0 0 6px 6px}
+.sub{margin-bottom:0;border-top-width:1px;border-radius:6px}
+.card{border-left:5px solid var(--teal);background:var(--tealbg);padding:10px 14px;margin:12px 0;border-radius:4px}
+.card.ok{border-color:var(--ok);background:var(--okbg)}.card.no{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:8px;font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif;font-size:.95rem}
+.ok-t{color:var(--ok);font-weight:bold}.miss{color:var(--bad);font-weight:bold;text-decoration:underline}
+.sp{font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif;font-weight:bold}
+.line{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.line button{min-height:36px;padding:2px 10px;flex:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-height:40px;padding:4px 12px;background:var(--card)}
+.bank,.ans{min-height:50px;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:2px dashed var(--line);border-radius:5px;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.gap{width:9em}.good{border-color:var(--ok)!important}.wrong{border-color:var(--bad)!important}
+table{border-collapse:collapse;width:100%;font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+ul.tips{padding-left:20px;margin:6px 0}small,.hint{font-family:"Space Grotesk",Roboto,Helvetica,Arial,sans-serif;font-size:.88rem;opacity:.9}
+.good-r span{color:var(--ok);font-weight:bold}.bad-r span{color:var(--bad);font-weight:bold}
+.ritem{padding:10px 14px;margin:6px 0;background:var(--card);border:2px solid var(--line);border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ritem::before{content:"⠿  ";color:var(--teal);font-weight:bold}.ritem.drag{opacity:.7;border-color:var(--teal);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:grabbing}.ritem.good-r{border-color:var(--ok);background:var(--okbg)}.ritem.bad-r{border-color:var(--bad);background:var(--badbg)}
+.fl{display:flex;flex-wrap:wrap;margin:10px 0;line-height:1}
+.ch{min-width:24px;min-height:44px;padding:6px 3px;margin:0;border:0;border-bottom:3px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:bold 1.15rem monospace}
+.ch.sp{margin-right:16px;border-right:3px solid var(--teal);background:var(--tealbg)}.ch.bad{border-bottom-color:var(--bad);background:var(--badbg)}
+.tchip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}.tchip.drag{z-index:20;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:grabbing}
+footer{background:#144070;color:#fff;padding:18px 0;margin-top:10px;font-size:.9rem}footer p{margin:4px 0}
+.lnk{min-height:44px;padding:4px 2px;border:0;background:none;color:#fff;text-decoration:underline;font-weight:500;cursor:pointer}.lnk:hover:not(:disabled){background:none;color:#8ed1fc}.lnk:focus-visible{outline:3px solid #fcb900}
+dialog#legal{width:min(680px,92vw);max-height:86vh;overflow:auto;padding:20px 22px;border:3px solid var(--teal);border-radius:8px;background:var(--card);color:var(--ink)}dialog#legal::backdrop{background:rgba(10,25,45,.6)}dialog#legal h3{margin:14px 0 4px}dialog#legal .ph{background:var(--badbg);border-left:5px solid var(--bad);padding:8px 12px;font-size:.9rem}
+.ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.2em;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="warn" role="alert"><span>For the best voices, please open this activity in Google Chrome or Microsoft Edge. Other browsers, including Brave, may have few or poor English voices.</span><button type="button" id="warnx">Dismiss</button></div>
+<header><div class="wrap hd"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="logo" role="img" aria-label="Bruxelles Formation – former pour l’emploi" viewBox="0 0 108.533 86.066"><g><path d="M52.243,588.746v-1.139a.9.9,0,0,1,.927-.947h1.28v.957h-.826c-.181,0-.272.091-.272.292v.837h1.361v.958H53.352v4.012H52.243V589.7h-1.32v-.958Z" transform="translate(-44.772 -515.802)" fill="#144070"></path><path d="M89.637,602.765a2.626,2.626,0,1,1-2.58,2.621,2.515,2.515,0,0,1,2.58-2.621m0,4.253a1.636,1.636,0,1,0-1.472-1.633,1.466,1.466,0,0,0,1.472,1.633" transform="translate(-76.542 -529.961)" fill="#144070"></path><path d="M139.955,604.553h.141a1.161,1.161,0,0,1,1.27-.786h.524v1.038h-.806a1,1,0,0,0-1.1,1.1v2.852h-1.109v-4.969h1.078Z" transform="translate(-122.103 -530.842)" fill="#144070"></path><path d="M172.426,603.347v.7h.141a1.526,1.526,0,0,1,2.691.06h.141a1.445,1.445,0,0,1,1.421-.837,1.626,1.626,0,0,1,1.663,1.683v3.366h-1.109V605.03a.811.811,0,0,0-.917-.806.932.932,0,0,0-.988,1.028v3.064h-1.109V605.03a.794.794,0,0,0-.9-.806.95.95,0,0,0-1.018,1.028v3.064h-1.109v-4.969Z" transform="translate(-150.643 -530.402)" fill="#144070"></path><path d="M241.585,602.682a2.347,2.347,0,0,1,2.419,2.51v.484h-3.76a1.344,1.344,0,0,0,1.411,1.31,1.4,1.4,0,0,0,1.33-.816l.917.524a2.466,2.466,0,0,1-2.228,1.25,2.545,2.545,0,0,1-2.58-2.671,2.464,2.464,0,0,1,2.489-2.59m1.28,2.167a1.2,1.2,0,0,0-1.29-1.21,1.248,1.248,0,0,0-1.33,1.21Z" transform="translate(-210.217 -529.888)" fill="#144070"></path><path d="M289.574,604.553h.141a1.161,1.161,0,0,1,1.27-.786h.524v1.038H290.7a1,1,0,0,0-1.1,1.1v2.852H288.5v-4.969h1.078Z" transform="translate(-253.651 -530.842)" fill="#144070"></path><path d="M345.907,602.906H347v.736h.141a1.771,1.771,0,0,1,1.643-.877,2.647,2.647,0,0,1,0,5.251,1.758,1.758,0,0,1-1.643-.887h-.121v2.762h-1.109Zm4.072,2.479a1.49,1.49,0,1,0-1.492,1.643,1.465,1.465,0,0,0,1.492-1.643" transform="translate(-304.127 -529.961)" fill="#144070"></path><path d="M397.887,602.765a2.626,2.626,0,1,1-2.58,2.621,2.515,2.515,0,0,1,2.58-2.621m0,4.253a1.636,1.636,0,1,0-1.472-1.633,1.466,1.466,0,0,0,1.472,1.633" transform="translate(-347.561 -529.961)" fill="#144070"></path><path d="M450.325,608.9v-.826h-.141a1.617,1.617,0,0,1-1.623.907,1.9,1.9,0,0,1-1.935-2.076v-2.973h1.109v2.873a1.091,1.091,0,0,0,1.2,1.209,1.311,1.311,0,0,0,1.371-1.5v-2.58h1.109V608.9Z" transform="translate(-392.681 -530.989)" fill="#144070"></path><path d="M499.022,604.553h.141a1.161,1.161,0,0,1,1.27-.786h.524v1.038h-.806a1,1,0,0,0-1.1,1.1v2.852h-1.109v-4.969h1.078Z" transform="translate(-437.801 -530.842)" fill="#144070"></path><rect width="1.109" height="7.056" transform="translate(67.077 70.858)" fill="#144070"></rect><path d="M575.841,585.325a.834.834,0,0,1,.867.857v1.2a.84.84,0,0,1-.857.867h-.837v-.625h.706c.2,0,.282-.1.282-.292v-.322a.747.747,0,0,1-.181.02.818.818,0,0,1-.857-.827.847.847,0,0,1,.877-.877" transform="translate(-505.518 -514.628)" fill="#144070"></path><path d="M599.733,602.682a2.347,2.347,0,0,1,2.419,2.51v.484h-3.76a1.344,1.344,0,0,0,1.411,1.31,1.4,1.4,0,0,0,1.331-.816l.917.524a2.466,2.466,0,0,1-2.228,1.25,2.545,2.545,0,0,1-2.58-2.671,2.464,2.464,0,0,1,2.489-2.59m1.28,2.167a1.2,1.2,0,0,0-1.29-1.21,1.248,1.248,0,0,0-1.33,1.21Z" transform="translate(-525.107 -529.888)" fill="#144070"></path><path d="M647.733,603.347v.7h.141a1.526,1.526,0,0,1,2.691.06h.141a1.445,1.445,0,0,1,1.421-.837,1.626,1.626,0,0,1,1.663,1.683v3.366h-1.109V605.03a.811.811,0,0,0-.917-.806.932.932,0,0,0-.988,1.028v3.064h-1.109V605.03a.794.794,0,0,0-.9-.806.95.95,0,0,0-1.018,1.028v3.064h-1.109v-4.969Z" transform="translate(-568.542 -530.402)" fill="#144070"></path><path d="M716.99,602.906h1.088v.736h.141a1.77,1.77,0,0,1,1.643-.877,2.647,2.647,0,0,1,0,5.251,1.758,1.758,0,0,1-1.643-.887H718.1v2.762H716.99Zm4.072,2.479a1.49,1.49,0,1,0-1.492,1.643,1.465,1.465,0,0,0,1.492-1.643" transform="translate(-630.39 -529.961)" fill="#144070"></path><rect width="1.109" height="7.056" transform="translate(92.879 70.858)" fill="#144070"></rect><path d="M789.831,602.765a2.626,2.626,0,1,1-2.58,2.621,2.515,2.515,0,0,1,2.58-2.621m0,4.253a1.636,1.636,0,1,0-1.472-1.633,1.466,1.466,0,0,0,1.472,1.633" transform="translate(-692.165 -529.961)" fill="#144070"></path><path d="M837.57,584.99a.807.807,0,1,1,0,1.613.807.807,0,1,1,0-1.613m.554,7.257h-1.109v-4.969h1.109Z" transform="translate(-735.671 -514.333)" fill="#144070"></path><rect width="10.424" height="3.641" transform="translate(6.214 54.728) rotate(-38.274)" fill="#d6cc2c"></rect><rect width="10.424" height="3.641" transform="matrix(0.67, -0.742, 0.742, 0.67, 13.626, 60.461)" fill="#6aa945"></rect><rect width="10.424" height="3.641" transform="matrix(0.581, -0.814, 0.814, 0.581, 23.493, 62.622)" fill="#449f90"></rect><rect width="10.424" height="3.641" transform="matrix(0.544, -0.839, 0.839, 0.544, 34.247, 61.329)" fill="#2e72b8"></rect><rect width="10.424" height="3.641" transform="matrix(0.432, -0.902, 0.902, 0.432, 44.965, 58.048)" fill="#524893"></rect><rect width="10.424" height="3.641" transform="translate(55.756 54.931) rotate(-71.903)" fill="#844a92"></rect><rect width="10.424" height="3.641" transform="matrix(0.191, -0.982, 0.982, 0.191, 65.5, 53.794)" fill="#b14787"></rect><rect width="3.641" height="10.424" transform="matrix(0.967, -0.254, 0.254, 0.967, 74.735, 47.033)" fill="#cc5266"></rect><rect width="3.641" height="10.424" transform="matrix(0.834, -0.552, 0.552, 0.834, 82.959, 51.236)" fill="#c73739"></rect><rect width="3.641" height="10.424" transform="translate(92.137 52.861) rotate(-48.424)" fill="#d4781c"></rect><path d="M56.281,50.742c2.178,0,3.726,1.224,3.726,3.384a2.73,2.73,0,0,1-2.106,2.79v.216a2.769,2.769,0,0,1,2.124,2.808c0,2.106-1.566,3.4-3.726,3.4h-5.49v-12.6ZM52.9,56.07h3.2a1.679,1.679,0,0,0,1.908-1.728c0-1.1-.774-1.692-1.926-1.692H52.9Zm0,5.364h3.2a1.737,1.737,0,1,0,.018-3.456H52.9Z" transform="translate(-44.672 -44.613)" fill="#144070"></path><path d="M152.085,58.3l2.682,5.04h-2.3l-2.5-4.914h-2.286v4.914h-2.088v-12.6h5.4a3.7,3.7,0,0,1,3.96,3.852,3.636,3.636,0,0,1-2.862,3.708m-4.41-1.782h3.1a1.94,1.94,0,1,0,0-3.87h-3.1Z" transform="translate(-128.003 -44.613)" fill="#144070"></path><path d="M242.3,50.742v8.3a2.737,2.737,0,0,0,5.472,0v-8.3h2.088v8.243c0,2.9-1.746,4.608-4.824,4.608-3.06,0-4.824-1.71-4.824-4.608V50.742Z" transform="translate(-211.202 -44.613)" fill="#144070"></path><path d="M337.406,50.742l2.79,4.734h.234l2.772-4.734h2.358l-3.618,6.12V57.1l3.672,6.246h-2.358l-2.826-4.86H340.2l-2.826,4.86h-2.376l3.69-6.246v-.234l-3.636-6.12Z" transform="translate(-294.533 -44.613)" fill="#144070"></path><path d="M446.438,50.742v1.908h-6.084v3.4h5.58v1.908h-5.58v3.474h6.174v1.908h-8.261v-12.6Z" transform="translate(-385.331 -44.613)" fill="#144070"></path><path d="M526.786,50.742V61.433H532.8v1.908h-8.1v-12.6Z" transform="translate(-461.324 -44.613)" fill="#144070"></path><path d="M609.195,50.742V61.433h6.012v1.908h-8.1v-12.6Z" transform="translate(-533.779 -44.613)" fill="#144070"></path><path d="M697.687,50.742v1.908H691.6v3.4h5.58v1.908H691.6v3.474h6.174v1.908h-8.261v-12.6Z" transform="translate(-606.234 -44.613)" fill="#144070"></path><path d="M780.182,52.633v.558H778.13v-.414c0-1.53-1.026-2.268-2.574-2.268-1.332,0-2.232.684-2.232,1.674,0,1.17.936,1.494,2.592,1.872l.486.108c2.466.54,3.942,1.494,3.942,3.726,0,2.43-1.944,3.87-4.572,3.87-3.078,0-5.039-1.728-5.039-4.59v-.486h2.07v.378c0,1.764,1.026,2.844,3.006,2.844,1.6,0,2.466-.864,2.466-1.926,0-1.152-.864-1.584-2.5-1.926l-.486-.108c-2.43-.54-4.032-1.4-4.032-3.726,0-2.2,1.908-3.564,4.3-3.564,2.646,0,4.626,1.422,4.626,3.978" transform="translate(-677.642 -42.778)" fill="#144070"></path><path d="M58.746,205.725v1.908H52.9v3.42H58.4v1.908H52.9v5.364H50.809v-12.6Z" transform="translate(-44.672 -180.877)" fill="#144070"></path><path d="M133.191,203.638c3.114,0,5.04,1.944,5.04,5.184v2.736c0,3.276-1.89,5.184-5.04,5.184-3.132,0-5.04-1.908-5.04-5.184v-2.736c0-3.24,1.908-5.184,5.04-5.184m-2.952,7.991c0,2.016.954,3.222,2.952,3.222,2.034,0,2.952-1.242,2.952-3.222v-2.88c0-2.016-1.026-3.222-2.952-3.222-1.944,0-2.952,1.242-2.952,3.222Z" transform="translate(-112.673 -179.042)" fill="#144070"></path><path d="M236.281,213.285l2.682,5.04h-2.3l-2.5-4.914h-2.286v4.914h-2.088v-12.6h5.4a3.7,3.7,0,0,1,3.96,3.852,3.637,3.637,0,0,1-2.862,3.708m-4.41-1.782h3.1a1.94,1.94,0,1,0,0-3.87h-3.1Z" transform="translate(-202.029 -180.878)" fill="#144070"></path><path d="M327.934,205.725l2.934,10.421h.216l2.934-10.421h3.672v12.6h-2.052V207.939h-.216l-2.9,10.385h-3.1l-2.9-10.385h-.216v10.385h-2.052v-12.6Z" transform="translate(-285.097 -180.877)" fill="#144070"></path><path d="M456.347,205.726l3.708,12.6h-2.178l-.828-2.916h-4.734l-.846,2.916h-2.178l3.726-12.6Zm.18,7.775-1.746-5.994h-.216l-1.728,5.994Z" transform="translate(-395.025 -180.878)" fill="#144070"></path><path d="M545.695,205.725v1.908h-3.942v10.691h-2.088V207.633h-3.942v-1.908Z" transform="translate(-471.017 -180.877)" fill="#144070"></path><rect width="2.088" height="12.599" transform="translate(76.424 24.848)" fill="#144070"></rect><path d="M673.242,203.638c3.114,0,5.04,1.944,5.04,5.184v2.736c0,3.276-1.89,5.184-5.04,5.184-3.132,0-5.04-1.908-5.04-5.184v-2.736c0-3.24,1.908-5.184,5.04-5.184m-2.952,7.991c0,2.016.954,3.222,2.952,3.222,2.034,0,2.952-1.242,2.952-3.222v-2.88c0-2.016-1.026-3.222-2.952-3.222-1.944,0-2.952,1.242-2.952,3.222Z" transform="translate(-587.496 -179.042)" fill="#144070"></path><path d="M773.595,205.725,777,216.4h.216V205.725H779.3v12.6h-3.78l-3.384-10.673h-.216v10.673h-2.088v-12.6Z" transform="translate(-676.85 -180.877)" fill="#144070"></path></g></svg></div><div class="hero"><h1>You’re hired – Episode 9</h1><p>Level B1 · Listening, dictation, sentence building and writing · About 40–50 minutes</p></div></div></header>
+<main class="wrap">
+<section class="bar" aria-label="Settings">
+<div><label for="voice">Voice and English variant</label><select id="voice"></select></div>
+<div><label for="rate">Speed</label><select id="rate"><option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option></select></div>
+<div><label class="chk" for="spell"><input type="checkbox" id="spell">Spell check<span id="spellst" aria-live="polite" style="margin-left:6px;font-weight:normal">(off)</span></label></div>
+<div id="score" aria-live="polite">Score: 0 / 81</div>
+</section>
+<nav id="main" role="tablist" aria-label="Activities">
+<button role="tab" data-t="p-tf" aria-selected="true">1. True or False</button>
+<button role="tab" data-t="p-dict" aria-selected="false">2. Dictation Mode</button>
+<button role="tab" data-t="p-ord" aria-selected="false">3. Sentence Building</button>
+<button role="tab" data-t="p-reb" aria-selected="false">4. Text Rebuilding</button>
+<button role="tab" data-t="p-prac" aria-selected="false">5. Phrase Match</button>
+<button role="tab" data-t="p-syn" aria-selected="false">6. Synonym Matching</button>
+<button role="tab" data-t="p-trn" aria-selected="false">7. Translate FR→EN</button>
+<button role="tab" data-t="p-flow" aria-selected="false">8. Break the Flow</button>
+<button role="tab" data-t="p-write" aria-selected="false">9. Free Writing</button>
+<button role="tab" data-t="p-tr" aria-selected="false">10. Transcript</button>
+<button role="tab" data-t="p-res" aria-selected="false">11. Results</button>
+</nav>
+
+<section class="panel" id="p-tf">
+<h2>True or False</h2>
+<p>Sarah has a new job at WebWare. Before she starts, she meets Marcia to talk about her contract. Listen to their conversation, then decide if each statement is true or false. The full transcript is in tab 10.</p>
+<div class="row"><button class="pri" id="playall" type="button">Play whole conversation</button><button id="stopall" type="button">Stop</button></div>
+<div id="tf"></div>
+</section>
+
+<section class="panel" id="p-dict" hidden>
+<h2>Dictation Mode</h2>
+<nav id="subnav" role="tablist" aria-label="Dictation activities">
+<button role="tab" data-t="d-dict" aria-selected="true">Dictation Mode</button>
+<button role="tab" data-t="d-gap" aria-selected="false">Listening Gap Fill</button>
+<button role="tab" data-t="d-match" aria-selected="false">Match &amp; Listen</button>
+</nav>
+<div class="sub" id="d-dict"><h3>Dictation</h3><p>Listen and type exactly what you hear. You can play each sentence as many times as you like. Punctuation and capital letters are not marked.</p><div id="dl"></div></div>
+<div class="sub" id="d-gap" hidden><h3>Listening Gap Fill</h3><p>Listen to each sentence. Type the missing word.</p><div id="gl"></div><div class="row"><button class="pri" id="gchk" type="button">Check answers</button><button id="gretry" type="button">Try again</button></div><div class="fb" id="gfb" aria-live="polite"></div></div>
+<div class="sub" id="d-match" hidden><h3>Match &amp; Listen</h3><p>Listen to the phrase. Choose the meaning that matches. There are 8 tasks.</p><div id="ml"></div></div>
+</section>
+
+<section class="panel" id="p-ord" hidden>
+<h2>Sentence Building</h2>
+<p>Click the words to build each sentence (8 tasks). Click a word in the answer line to remove it. Use Listen if you need help.</p>
+<div id="wo"></div>
+</section>
+
+<section class="panel" id="p-reb" hidden>
+<h2>Text Rebuilding</h2>
+<p>Marcia’s email to Philip is in the wrong order. Listen to the whole email, then drag the lines into the correct order. Keyboard users: select a line and press the up or down arrow key.</p>
+<div class="row"><button class="pri" id="rplay" type="button">Play whole email</button><button id="rstop" type="button">Stop</button></div>
+<div id="rl"></div>
+<div class="row"><button class="pri" id="rchk" type="button">Check answer</button></div>
+<div class="fb" id="rfb" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="p-prac" hidden>
+<h2>Phrase Match</h2>
+<p>Complete each phrase from the conversation with the correct ending.</p><div id="pm"></div><div class="row"><button class="pri" id="pchk" type="button">Check answers</button><button id="pretry" type="button">Try again</button></div><div class="fb" id="pfb" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="p-syn" hidden>
+<h2>Synonym Matching</h2>
+<p>A synonym is a word with a similar meaning. Choose the synonym for each word from the conversation.</p><div id="sm"></div><div class="row"><button class="pri" id="schk" type="button">Check answers</button><button id="sretry" type="button">Try again</button></div><div class="fb" id="sfb" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="p-trn" hidden>
+<h2>Translate from French to English</h2>
+<p>Read the French phrase. Drag the English words into the answer box in the correct order. Be careful: some words are distractors and do not belong in the answer. (On a keyboard, press Enter on a word to move it.)</p>
+<div id="xl"></div>
+</section>
+
+<section class="panel" id="p-flow" hidden>
+<h2>Break the Flow</h2>
+<p>These sentences have no spaces. Click or tap a letter to add a space after it. Click it again to remove the space. Use Listen if you need help.</p>
+<div id="fw"></div>
+</section>
+
+<section class="panel" id="p-write" hidden>
+<h2>Free Writing</h2>
+<p>Imagine you are Sarah. Write an email to Marcia after your meeting, in your own words. Write at least 50 words. Copy and paste are turned off in all the boxes, so type everything yourself.</p>
+<ul class="tips"><li>Start with Dear Marcia</li><li>Thank her for meeting you</li><li>Say you are happy about the job</li><li>Confirm your new start date</li><li>Ask about the bonus scheme</li><li>Close politely</li></ul>
+<div class="row" style="align-items:flex-end"><div style="flex:1 1 220px"><label for="ws" class="ui"><b>Subject</b></label><input type="text" id="ws" style="width:100%" maxlength="150" autocomplete="off"></div><div style="flex:1 1 220px"><label for="wn" class="ui"><b>Your name</b></label><input type="text" id="wn" style="width:100%" maxlength="100" autocomplete="off"></div></div>
+<label for="wt" class="ui"><b>Message</b></label>
+<textarea id="wt" rows="12" spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><span class="ui" id="wc" aria-live="polite">0 / 50 words</span><button class="pri" id="wchk" type="button">Check my email</button><button class="pri" id="wsend" type="button">Send to my teacher</button></div>
+<p class="hint">When you press “Send to my teacher”, your subject, name and message are sent to your teacher through a Google Form. Do not write private information (such as addresses or phone numbers) in your message. You can only send once.</p>
+<div class="fb" id="wfb" aria-live="polite"></div>
+<div class="fb" id="wsfb" aria-live="polite"></div>
+<div class="fb" id="wlink" style="word-break:break-all" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="p-tr" hidden>
+<h2>Transcript</h2>
+<p>Read and listen again. Press Play on any line.</p>
+<div id="tr"></div>
+</section>
+
+<section class="panel" id="p-res" hidden>
+<h2>Results</h2>
+<table id="rt"></table>
+<div class="row"><button class="pri" id="fin" type="button">Finish activity</button></div>
+<div class="card" id="done" hidden aria-live="polite"></div>
+</section>
+</main>
+<footer><div class="wrap"><p><button type="button" class="lnk" id="legalbtn" lang="fr">Mentions légales et droits d’auteur</button></p></div></footer>
+<dialog id="legal" aria-labelledby="legt">
+<h2 id="legt">Legal notice and copyright</h2>
+<p class="ph"><b>Placeholder text.</b> Replace everything in square brackets, and have the wording checked by your legal department, before you share this activity with trainees.</p>
+<h3>Video and transcript</h3>
+<p>The video “You’re hired – Episode 9” and its transcript are protected by copyright and belong to [name of the producer or channel owner]. Videos hosted on YouTube are also subject to YouTube’s Terms of Service. They are used in this activity only for [non-commercial classroom teaching], on the basis of [licence, permission or legal exception to be confirmed]. Do not copy, download, republish or share the video or transcript outside this activity.</p>
+<h3>Exercises and teaching materials</h3>
+<p>The exercises in this activity were created by [author or organisation] for use with registered trainees. © [Year] [Organisation name]. All rights reserved unless stated otherwise.</p>
+<h3>Names, logos and trademarks</h3>
+<p>The Bruxelles Formation name and logo, and any other names or logos shown, belong to their respective owners and are used here with [permission or licence details to be confirmed].</p>
+<h3>Voices and speech</h3>
+<p>The spoken voices come from the browser and device you are using. They are not recordings of the original actors.</p>
+<h3>Your work and privacy</h3>
+<p>Your answers are used to give you feedback and a score in this activity. [Describe here what is stored, who can see it and for how long.]</p>
+<h3>Contact</h3>
+<p>Questions or copyright concerns: [contact name and email address]. Last updated: [date].</p>
+<div class="row"><button type="button" class="pri" id="legalx">Close</button></div>
+</dialog>
+
+<script>
+"use strict";
+window.score=0;
+var $=function(s,e){return (e||document).querySelector(s)};
+var MAX=81, pts={}, SEC={tf:["True or false",8],dict:["Dictation",8],gap:["Gap fill",8],match:["Match & Listen",8],ord:["Sentence building",8],reb:["Text rebuilding",8],phr:["Phrase match",8],syn:["Synonym matching",8],trn:["Translation",6],flow:["Break the flow",5],wr:["Free writing",6]};
+function award(id,v){if(!(id in pts)||v>pts[id])pts[id]=v;
+ window.score=Math.round(Object.keys(pts).reduce(function(a,k){return a+pts[k]},0)*100)/100;
+ $("#score").textContent="Score: "+window.score+" / "+MAX;renderRes();}
+function renderRes(){var h="<tr><th>Activity</th><th>Points</th></tr>";
+ Object.keys(SEC).forEach(function(s){var t=0;Object.keys(pts).forEach(function(k){if(k.replace(/\d+$/,"")===s)t+=pts[k]});h+="<tr><td>"+SEC[s][0]+"</td><td>"+(Math.round(t*100)/100)+" / "+SEC[s][1]+"</td></tr>"});
+ h+="<tr><th>Total</th><th>"+window.score+" / "+MAX+"</th></tr>";$("#rt").innerHTML=h;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function norm(w){return w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,"")}
+
+/* browser warning */
+(function(){var ua=navigator.userAgent,d=navigator.userAgentData,good;
+ if(d&&d.brands){good=d.brands.some(function(b){return /^(Google Chrome|Microsoft Edge)$/.test(b.brand)})}
+ else good=/Chrome\/|Edg\//.test(ua)&&!/OPR\/|Vivaldi|SamsungBrowser/.test(ua);
+ if(navigator.brave)good=false;
+ if(!good)$("#warn").style.display="block"})();
+$("#warnx").onclick=function(){$("#warn").style.display="none"};
+
+/* voices */
+var voices=[],tts=("speechSynthesis" in window);
+function loadVoices(){if(!tts){$("#voice").innerHTML="<option>Speech is not available in this browser</option>";return}
+ var order=["en-GB","en-US","en-AU","en-IE","en-IN","en-ZA","en-NZ","en-CA"],cur=voices[+$("#voice").value]?voices[+$("#voice").value].name:"";
+ voices=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)}).sort(function(a,b){var x=order.indexOf(a.lang.replace("_","-")),y=order.indexOf(b.lang.replace("_","-"));return (x<0?9:x)-(y<0?9:y)});
+ $("#voice").innerHTML=voices.map(function(v,i){return '<option value="'+i+'">'+v.lang+" – "+v.name+"</option>"}).join("")||"<option>No English voices found</option>";
+ var di=voices.findIndex(function(v){return v.name===cur});if(di<0)di=voices.findIndex(function(v){return /Google UK English Female/i.test(v.name)});if(di<0)di=voices.findIndex(function(v){return /^en[-_]GB$/i.test(v.lang)});if(di>=0)$("#voice").value=di}
+if(tts){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,o){o=o||{};if(!tts)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text),v=voices[+$("#voice").value];
+ if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";u.rate=(o.slow?0.6:+$("#rate").value);u.pitch=o.pitch||1;if(o.end)u.onend=o.end;speechSynthesis.speak(u)}
+
+/* tabs */
+function tabs(nav,sel){var bs=nav.querySelectorAll("button");bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});
+ document.querySelectorAll(sel).forEach(function(p){p.hidden=p.id!==b.dataset.t});if(tts)speechSynthesis.cancel()}})}
+tabs($("#main"),".panel");tabs($("#subnav"),".sub");
+
+/* transcript */
+var T=[["Marcia","Hi! Welcome to WebWare."],["Sarah","Thanks. Nice to see you again."],["Marcia","You too. Erm, so you said you wanted to come in and have a chat before you started."],
+["Sarah","Yeah, I just wanted to have a look around and ask a few more questions, if I can."],["Marcia","Sure, fire away!"],["Sarah","Well, I was delighted to receive the job offer."],
+["Marcia","Good. We were delighted to offer it to you."],["Sarah","But before I sign the contract there were one or two specifics I wanted to talk about."],["Marcia","OK, ‘specifics’?"],
+["Sarah","Well, there’s a pay scale, instead of a fixed salary?"],["Marcia","Yes, as a new employee you’d be at the lower end of the pay scale."],["Sarah","But taking my experience into account ..."],
+["Marcia","Well, you haven’t had that much experience. We see you as an investment ..."],
+["Sarah","But that salary would only be a little more than I’m making now. So, instead of asking for a higher level on the pay scale, I thought this could be compensated by adding certain bonuses. For instance, if I make certain sales targets, or even break them, I would be looking for a good cash payment or stock options in the company."],
+["Marcia","Well, that is something we sometimes offer senior members of staff, but to show good faith I’ll provisionally offer you the bonus scheme, but I’ll have to OK it with Philip first."],
+["Sarah","That’s fine. I also see that there are 25 days’ holiday."],["Marcia","Yes. That’s standard."],["Sarah","It’s not very much for a high-pressure job, though."],["Marcia","I can’t offer you any more holiday."],
+["Sarah","No, but I was wondering if we could delay my start date, so instead of starting a week from now, as we discussed, I could start in a month’s time?"],
+["Marcia","You’re a tough negotiator, Sarah!"],["Sarah","That’s one of the reasons you hired me!"],
+["Marcia","Yes, of course. OK, I think we can do that. I’ll look forward to seeing you in a month and earning those bonuses!"]];
+$("#tr").innerHTML=T.map(function(l,i){return '<div class="line"><button type="button" data-i="'+i+'" aria-label="Play line '+(i+1)+'">Play</button><div><span class="sp">'+l[0]+':</span> '+l[1]+'</div></div>'}).join("");
+function pitch(n){return n==="Marcia"?1.15:0.8}
+$("#tr").onclick=function(e){var b=e.target.closest("button");if(b){var l=T[+b.dataset.i];speak(l[1],{pitch:pitch(l[0])})}};
+var stop=false;function chain(i){if(stop||i>=T.length)return;speak(T[i][1],{pitch:pitch(T[i][0]),end:function(){chain(i+1)}})}
+$("#playall").onclick=function(){stop=false;chain(0)};$("#stopall").onclick=function(){stop=true;if(tts)speechSynthesis.cancel()};
+
+/* dictation */
+var D=["I just wanted to have a look around and ask a few more questions.","I was delighted to receive the job offer.","As a new employee you’d be at the lower end of the pay scale.","We see you as an investment.","I’ll have to OK it with Philip first.","It’s not very much for a high-pressure job, though.","I was wondering if we could delay my start date.","You’re a tough negotiator, Sarah!"];
+$("#dl").innerHTML=D.map(function(s,i){return '<div class="card" id="dc'+i+'"><b class="ui">Sentence '+(i+1)+' of '+D.length+'</b><div class="row"><button type="button" data-a="p" data-i="'+i+'">Play</button><button type="button" data-a="s" data-i="'+i+'">Play slowly</button></div><label class="ui" for="dt'+i+'">Type what you hear</label><textarea id="dt'+i+'" rows="2"></textarea><div class="row"><button class="pri" type="button" data-a="c" data-i="'+i+'">Check answer</button><button type="button" data-a="r" data-i="'+i+'">Try again</button></div><div class="fb" id="df'+i+'" aria-live="polite"></div></div>'}).join("");
+$("#dl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i,a=b.dataset.a;
+ if(a==="p")speak(D[i]);if(a==="s")speak(D[i],{slow:1});
+ if(a==="r"){$("#dt"+i).value="";$("#df"+i).innerHTML="";$("#dc"+i).className="card"}
+ if(a==="c")checkDict(i)};
+function checkDict(i){var exp=D[i].split(/\s+/),en=exp.map(norm),us=$("#dt"+i).value.split(/\s+/).map(norm).filter(Boolean);
+ if(!us.length){$("#df"+i).textContent="Type your answer first, then check it.";return}
+ var m=[],k,j;for(k=0;k<=en.length;k++){m.push(new Array(us.length+1).fill(0))}
+ for(k=en.length-1;k>=0;k--)for(j=us.length-1;j>=0;j--)m[k][j]=en[k]===us[j]?m[k+1][j+1]+1:Math.max(m[k+1][j],m[k][j+1]);
+ var hit={},uhit={};k=0;j=0;while(k<en.length&&j<us.length){if(en[k]===us[j]){hit[k]=1;uhit[j]=1;k++;j++}else if(m[k+1][j]>=m[k][j+1])k++;else j++}
+ var n=Object.keys(hit).length,acc=n/en.length,extra=us.filter(function(w,x){return !uhit[x]});
+ var shown=exp.map(function(w,x){return hit[x]?'<span class="ok-t">'+w+'</span>':'<span class="miss">'+w+'</span>'}).join(" ");
+ var ok=acc>=0.95&&!extra.length;
+ $("#df"+i).innerHTML=(ok?"Correct! Well done.":"You got "+n+" of "+en.length+" words. Missing words are underlined.")+"<br>"+shown+(extra.length?"<br>Words to check in your answer: "+extra.join(", "):"");
+ $("#dc"+i).className="card "+(ok?"ok":"no");award("dict"+i,ok?1:Math.round(acc*50)/100)}
+
+/* gap fill */
+var G=[["Sure, fire ___!","away"],["We were ___ to offer it to you.","delighted"],["Before I sign the ___ there were one or two specifics.","contract"],["There’s a pay ___, instead of a fixed salary.","scale"],["You haven’t had that much ___.","experience"],["I’ll ___ offer you the bonus scheme.","provisionally"],["Yes. That’s ___.","standard"],["You’re a tough ___, Sarah!","negotiator"]];
+$("#gl").innerHTML=G.map(function(g,i){var p=g[0].split("___");return '<div class="row"><button type="button" data-i="'+i+'" aria-label="Listen to sentence '+(i+1)+'">Listen</button><span>'+(i+1)+'. '+p[0]+'<input type="text" class="gap" id="gi'+i+'" aria-label="Missing word '+(i+1)+'" autocomplete="off" autocapitalize="off">'+p[1]+'</span></div>'}).join("");
+$("#gl").onclick=function(e){var b=e.target.closest("button");if(b){var g=G[+b.dataset.i];speak(g[0].replace("___",g[1]))}};
+$("#gchk").onclick=function(){var n=0;G.forEach(function(g,i){var el=$("#gi"+i),ok=norm(el.value)===g[1];el.className="gap "+(ok?"good":"wrong");if(ok)n++;award("gap"+i,ok?1:0)});
+ $("#gfb").textContent=n===G.length?"All "+G.length+" correct. Well done!":n+" of "+G.length+" correct. Red boxes need another try.";};
+$("#gretry").onclick=function(){G.forEach(function(g,i){var el=$("#gi"+i);if(el.className.indexOf("wrong")>-1){el.value="";el.className="gap"}});$("#gfb").textContent=""};
+
+/* match & listen */
+var M=[["Fire away!","Ask your questions now","Leave the room","Stop the meeting"],
+["a pay scale","a range of salary levels","a machine for weighing money","a fixed monthly payment"],
+["We see you as an investment","We expect you to be worth the money in the future","We want to buy your house","We will pay you in shares"],
+["to break sales targets","to do better than the target","to damage the target","to miss the target"],
+["stock options","the right to buy shares in the company","a choice of office furniture","extra days off"],
+["to show good faith","to show I am honest and sincere","to pray at work","to hide the truth"],
+["provisionally","for now, but not final","very quickly","without asking anyone"],
+["a tough negotiator","someone who bargains hard","someone who is rude","someone who talks too little"]];
+var tries={};
+$("#ml").innerHTML=M.map(function(m,i){var o=shuffle(m.slice(1));return '<div class="card" id="mc'+i+'"><b class="ui">Phrase '+(i+1)+' of '+M.length+'</b><div class="row"><button type="button" data-a="p" data-i="'+i+'">Play</button></div><div class="opts">'+o.map(function(t){return '<button type="button" class="chip" data-a="o" data-i="'+i+'" data-v="'+t+'">'+t+'</button>'}).join("")+'</div><div class="fb" id="mf'+i+'" aria-live="polite"></div></div>'}).join("");
+$("#ml").onclick=function(e){var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i;
+ if(b.dataset.a==="p"){speak(M[i][0]);return}
+ tries[i]=(tries[i]||0)+1;if(b.dataset.v===M[i][1]){$("#mc"+i).className="card ok";$("#mf"+i).innerHTML='Correct! “'+M[i][0]+'” means: '+M[i][1]+'.';
+  $("#mc"+i).querySelectorAll(".chip").forEach(function(c){c.disabled=true});award("match"+i,tries[i]===1?1:0.5)}
+ else{b.disabled=true;$("#mf"+i).textContent="Not quite. Listen again and try another meaning."}};
+
+/* phrase match */
+var P=[["receive","the job offer"],["sign","the contract"],["a pay","scale"],["take my experience","into account"],["make","sales targets"],["a cash","payment"],["delay my","start date"],["a tough","negotiator"]];
+var ends=shuffle(P.map(function(p){return p[1]}));
+$("#pm").innerHTML=P.map(function(p,i){return '<div class="row"><label for="ps'+i+'" style="min-width:12em">'+(i+1)+'. '+p[0]+'</label><select id="ps'+i+'"><option value="">Choose…</option>'+ends.map(function(e){return '<option>'+e+'</option>'}).join("")+'</select></div>'}).join("");
+$("#pchk").onclick=function(){var n=0;P.forEach(function(p,i){var s=$("#ps"+i),ok=s.value===p[1];s.className=ok?"good":"wrong";if(ok)n++;award("phr"+i,ok?1:0)});
+ $("#pfb").textContent=n===P.length?"All "+P.length+" correct. Well done!":n+" of "+P.length+" correct. Change the red answers and check again."};
+$("#pretry").onclick=function(){P.forEach(function(p,i){var s=$("#ps"+i);if(s.className==="wrong"){s.value="";s.className=""}});$("#pfb").textContent=""};
+
+/* word order */
+var W=["I just wanted to have a look around.","We were delighted to offer it to you.","You haven’t had that much experience.","I’ll have to OK it with Philip first.","I could start in a month’s time.","I can’t offer you any more holiday.","Sarah asks if she can delay her start date.","You’re a tough negotiator, Sarah!"];
+$("#wo").innerHTML=W.map(function(s,i){var ch=shuffle(s.replace(/\.$/,"").split(" "));return '<div class="card" id="oc'+i+'"><b class="ui">Sentence '+(i+1)+'</b><div class="bank" id="ob'+i+'" aria-label="Word bank">'+ch.map(function(w){return '<button type="button" class="chip">'+w+'</button>'}).join("")+'</div><div class="ans" id="oa'+i+'" aria-label="Your sentence"></div><div class="row"><button type="button" data-a="l" data-i="'+i+'">Listen</button><button class="pri" type="button" data-a="c" data-i="'+i+'">Check answer</button><button type="button" data-a="r" data-i="'+i+'">Try again</button></div><div class="fb" id="of'+i+'" aria-live="polite"></div></div>'}).join("");
+$("#wo").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c=b.closest(".card"),i=+c.id.slice(2);
+ if(b.classList.contains("chip")){var to=b.parentNode.classList.contains("bank")?$("#oa"+i):$("#ob"+i);to.appendChild(b);return}
+ if(b.dataset.a==="l"){speak(W[i]);return}if(b.dataset.a==="r"){var bank=$("#ob"+i);Array.prototype.slice.call($("#oa"+i).children).forEach(function(x){bank.appendChild(x)});$("#of"+i).textContent="";c.className="card";return}
+ var t=Array.prototype.map.call($("#oa"+i).children,function(x){return x.textContent}).join(" "),ok=t.toLowerCase()===W[i].replace(/\.$/,"").toLowerCase();
+ c.className="card "+(ok?"ok":"no");$("#of"+i).textContent=ok?"Correct! "+W[i]:"Not yet. Check the word order and try again.";award("ord"+i,ok?1:0)};
+
+/* true / false */
+var Q=[["Marcia welcomes Sarah to WebWare.",true,"Marcia says: “Hi! Welcome to WebWare.”"],["Sarah has already signed the contract.",false,"She wants to talk before she signs the contract."],["Sarah is happy about the job offer.",true,"She says she was delighted to receive it."],["New employees at WebWare start at the lower end of a pay scale.",true,"Marcia says this about Sarah’s salary."],["Sarah asks for a higher level on the pay scale.",false,"She asks for bonuses instead."],["Marcia agrees to the bonus scheme without asking anyone.",false,"She will offer it provisionally and has to check with Philip first."],["Marcia offers Sarah more holiday.",false,"She says: “I can’t offer you any more holiday.”"],["Sarah will start work in a month.",true,"Marcia agrees to delay the start date."]];
+$("#tf").innerHTML=Q.map(function(q,i){return '<div class="card" id="qc'+i+'"><div>'+(i+1)+'. '+q[0]+'</div><div class="opts"><button type="button" class="chip" data-i="'+i+'" data-v="1">True</button><button type="button" class="chip" data-i="'+i+'" data-v="0">False</button></div><div class="fb" id="qf'+i+'" aria-live="polite"></div></div>'}).join("");
+$("#tf").onclick=function(e){var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i,ok=(b.dataset.v==="1")===Q[i][1];
+ $("#qc"+i).className="card "+(ok?"ok":"no");$("#qf"+i).textContent=(ok?"Correct. ":"Not quite. ")+Q[i][2];award("tf"+i,ok?1:0)};
+
+/* writing: paste disabled in subject, name and message */
+var wt=$("#wt");
+[$("#ws"),$("#wn"),wt].forEach(function(el){["paste","drop","contextmenu","cut"].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault()})});
+ el.addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(((e.ctrlKey||e.metaKey)&&(k==="v"||k==="x"))||(e.shiftKey&&k==="insert"))e.preventDefault()});
+ el.addEventListener("beforeinput",function(e){if(/insertFromPaste|insertFromDrop|insertFromYank/.test(e.inputType))e.preventDefault()})});
+function wc(){var t=wt.value.trim();return t?t.split(/\s+/).length:0}
+wt.addEventListener("input",function(){$("#wc").textContent=wc()+" / 50 words"});
+$("#wchk").onclick=function(){var t=wt.value,c=[["At least 50 words (you have "+wc()+")",wc()>=50],["Starts with Dear, Hi or Hello",/^\s*(dear|hi|hello)\b/i.test(t)],["Thanks Marcia",/thank/i.test(t)],["Mentions the new start date",/(start|month)/i.test(t)],["Mentions the bonus scheme",/bonus/i.test(t)],["Ends politely (regards, best wishes…)",/(regards|best wishes|sincerely|speak soon)/i.test(t)]],n=0;
+ $("#wfb").innerHTML="<ul class='tips'>"+c.map(function(x){if(x[1])n++;return "<li>"+(x[1]?"✔ ":"✘ ")+x[0]+"</li>"}).join("")+"</ul>"+(n===6?"Excellent email!":"Improve your email and check again.");award("wr1",n)};
+
+/* send to teacher (Google Form) */
+var FORM="https://docs.google.com/forms/d/e/1FAIpQLSdK8Oy60nCDzZ97RP_qpJCmuFRsWuj6WJ5nk_dNci70qfEhVQ/formResponse",sent=false,sending=false;
+$("#wsend").onclick=function(){if(sent||sending)return;var sub=$("#ws").value.trim(),nm=$("#wn").value.trim(),msg=wt.value.trim(),fb=$("#wsfb");
+ if(!sub||!nm||!msg){fb.textContent="Please fill in the subject, your name and your message before sending.";return}
+ if(wc()<50){fb.textContent="Your message needs at least 50 words before you can send it (you have "+wc()+").";return}
+ sending=true;$("#wsend").disabled=true;fb.textContent="Sending…";
+ var body=new URLSearchParams();body.append("entry.862494048",sub);body.append("entry.882710629",nm);body.append("entry.833190204",msg);body.append("submit","Submit");
+ function ok(){sent=true;sending=false;[$("#ws"),$("#wn"),wt].forEach(function(el){el.readOnly=true});fb.textContent="Sent. Thank you, "+nm+"! Your email has been submitted to your teacher.";showLink(sub,nm,msg)}
+ function fail(){sending=false;$("#wsend").disabled=false;fb.textContent="Your email could not be sent. Check your internet connection and try again. If it still fails, tell your teacher.";showLink(sub,nm,msg)}
+ fetch(FORM,{method:"POST",mode:"no-cors",body:body}).then(function(){ok()}).catch(function(){fail()})};
+function mkUrl(sub,nm,msg){return FORM+"?entry.862494048="+encodeURIComponent(sub)+"&entry.882710629="+encodeURIComponent(nm)+"&entry.833190204="+encodeURIComponent(msg)+"&submit=Submit"}
+function showLink(sub,nm,msg){var u=mkUrl(sub,nm,msg),box=$("#wlink"),p=document.createElement("span"),a=document.createElement("a");box.textContent="";p.textContent="Not received? Open this link to submit your email manually (it opens in a new window): ";a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=u;box.appendChild(p);box.appendChild(a)}
+$("#fin").onclick=function(){$("#done").hidden=false;$("#done").textContent="Activity finished. Your score is "+window.score+" out of "+MAX+". Well done for practising your English!"};
+/* text rebuilding (drag and drop) */
+var R=["Hi Philip,","I met Sarah this morning to talk about her contract.","She was delighted with the job offer.","However, she asked for bonuses instead of a higher place on the pay scale.","I have offered her the bonus scheme for now, but I need your approval.","She also asked to start in a month instead of next week, and I agreed.","Please let me know what you think.","Best wishes, Marcia"];
+var ro=shuffle(R.map(function(_,i){return i}));if(ro.every(function(k,i){return k===i}))ro.reverse();
+var rl=$("#rl"),dragEl=null;
+rl.innerHTML=ro.map(function(k){return '<div class="ritem" tabindex="0" role="listitem" data-k="'+k+'">'+R[k]+'</div>'}).join("");rl.setAttribute("role","list");
+function clearMarks(){Array.prototype.forEach.call(rl.children,function(c){c.className="ritem"});$("#rfb").textContent=""}
+rl.addEventListener("pointerdown",function(e){var it=e.target.closest(".ritem");if(!it)return;dragEl=it;clearMarks();it.classList.add("drag");try{it.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+rl.addEventListener("pointermove",function(e){if(!dragEl)return;var t=document.elementFromPoint(e.clientX,e.clientY),o=t&&t.closest?t.closest(".ritem"):null;
+ if(o&&o!==dragEl&&o.parentNode===rl){var r=o.getBoundingClientRect();rl.insertBefore(dragEl,e.clientY<r.top+r.height/2?o:o.nextSibling)}});
+function endDrag(){if(dragEl){dragEl.classList.remove("drag");dragEl=null}}
+rl.addEventListener("pointerup",endDrag);rl.addEventListener("pointercancel",endDrag);
+rl.addEventListener("keydown",function(e){var it=e.target.closest(".ritem");if(!it||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();clearMarks();
+ if(e.key==="ArrowUp"&&it.previousElementSibling)rl.insertBefore(it,it.previousElementSibling);
+ if(e.key==="ArrowDown"&&it.nextElementSibling)rl.insertBefore(it.nextElementSibling,it);it.focus()});
+$("#rplay").onclick=function(){speak(R.join(" "))};$("#rstop").onclick=function(){if(tts)speechSynthesis.cancel()};
+$("#rchk").onclick=function(){var n=0;Array.prototype.forEach.call(rl.children,function(c,p){var ok=+c.dataset.k===p;if(ok)n++;c.className="ritem "+(ok?"good-r":"bad-r");award("reb"+p,ok?1:0)});
+ $("#rfb").textContent=n===R.length?"Perfect! The email is in the right order.":n+" of "+R.length+" lines are in the right place. Green lines are correct; drag the others and check again."};
+/* synonyms */
+var S=[["delighted","pleased"],["specifics","details"],["salary","pay"],["standard","normal"],["delay","postpone"],["provisionally","temporarily"],["fixed","set"],["certain","particular"]];
+var sy=shuffle(S.map(function(p){return p[1]}));
+$("#sm").innerHTML=S.map(function(p,i){return '<div class="row"><label for="ss'+i+'" style="min-width:9em">'+(i+1)+'. <b>'+p[0]+'</b> =</label><select id="ss'+i+'"><option value="">Choose…</option>'+sy.map(function(e){return '<option>'+e+'</option>'}).join("")+'</select></div>'}).join("");
+$("#schk").onclick=function(){var n=0;S.forEach(function(p,i){var el=$("#ss"+i),ok=el.value===p[1];el.className=ok?"good":"wrong";if(ok)n++;award("syn"+i,ok?1:0)});
+ $("#sfb").textContent=n===S.length?"All "+S.length+" correct. Well done!":n+" of "+S.length+" correct. Change the red answers and check again."};
+$("#sretry").onclick=function(){S.forEach(function(p,i){var el=$("#ss"+i);if(el.className==="wrong"){el.value="";el.className=""}});$("#sfb").textContent=""};
+
+/* translate FR to EN: drag and drop with distractors */
+var X=[["Bienvenue chez WebWare","Welcome to WebWare",["at","welcomed"]],["J’étais ravie de recevoir l’offre d’emploi","I was delighted to receive the job offer",["glad","offering"]],["Vous n’avez pas beaucoup d’expérience","You don’t have much experience",["many","had"]],["Je dois d’abord demander à Philip","I have to ask Philip first",["tell","asking"]],["Je ne peux pas vous offrir plus de congés","I can’t offer you any more holiday",["holidays","offering"]],["Vous êtes un négociateur coriace","You’re a tough negotiator",["soft","negotiation"]]];
+$("#xl").innerHTML=X.map(function(x,i){var w=shuffle(x[1].split(" ").concat(x[2]));return '<div class="card" id="xc'+i+'"><b class="ui">Phrase '+(i+1)+' of '+X.length+'</b><div style="font-size:1.1rem;margin:6px 0" lang="fr">'+x[0]+'</div><div class="bank tb" id="xb'+i+'" aria-label="Word bank">'+w.map(function(t){return '<button type="button" class="chip tchip">'+t+'</button>'}).join("")+'</div><div class="ans ta" id="xa'+i+'" aria-label="Your English phrase"></div><div class="row"><button class="pri" type="button" data-a="c" data-i="'+i+'">Check answer</button><button type="button" data-a="r" data-i="'+i+'">Try again</button></div><div class="fb" id="xf'+i+'" aria-live="polite"></div></div>'}).join("");
+var XL=$("#xl"),xd=null,x0=0,y0=0,xm=false;
+function xmove(c,dest,ref){var card=c.closest(".card");dest.insertBefore(c,ref||null);card.className="card";$("#xf"+card.id.slice(2)).textContent=""}
+XL.addEventListener("pointerdown",function(e){var c=e.target.closest(".tchip");if(!c)return;xd=c;x0=e.clientX;y0=e.clientY;xm=false;try{c.setPointerCapture(e.pointerId)}catch(z){}});
+XL.addEventListener("pointermove",function(e){if(!xd)return;var dx=e.clientX-x0,dy=e.clientY-y0;if(!xm&&Math.abs(dx)+Math.abs(dy)>8){xm=true;xd.classList.add("drag")}if(xm)xd.style.transform="translate("+dx+"px,"+dy+"px)"});
+XL.addEventListener("pointerup",function(e){if(!xd)return;var c=xd;xd=null;c.classList.remove("drag");c.style.transform="";
+ var card=c.closest(".card"),bank=card.querySelector(".tb"),ans=card.querySelector(".ta");
+ if(!xm){xmove(c,c.parentNode===bank?ans:bank);return}
+ c.style.visibility="hidden";var t=document.elementFromPoint(e.clientX,e.clientY);c.style.visibility="";
+ var z=t&&t.closest?t.closest(".tb,.ta"):null;if(!z||!card.contains(z))return;
+ var o=t.closest(".tchip"),ref=null;if(o&&o!==c&&o.parentNode===z){var r=o.getBoundingClientRect();ref=e.clientX<r.left+r.width/2?o:o.nextSibling}
+ xmove(c,z,ref)});
+XL.addEventListener("pointercancel",function(){if(xd){xd.classList.remove("drag");xd.style.transform="";xd=null}});
+XL.addEventListener("click",function(e){var c=e.target.closest(".tchip");
+ if(c){if(e.detail===0){var card=c.closest(".card");xmove(c,c.parentNode===card.querySelector(".tb")?card.querySelector(".ta"):card.querySelector(".tb"))}return}
+ var b=e.target.closest("button[data-a]");if(!b)return;var i=+b.dataset.i,cd=$("#xc"+i);
+ if(b.dataset.a==="r"){var bk=$("#xb"+i);Array.prototype.slice.call($("#xa"+i).children).forEach(function(k){bk.appendChild(k)});$("#xf"+i).textContent="";cd.className="card";return}
+ var t=Array.prototype.map.call($("#xa"+i).children,function(k){return k.textContent}).join(" "),ok=t.toLowerCase()===X[i][1].toLowerCase();
+ cd.className="card "+(ok?"ok":"no");$("#xf"+i).textContent=ok?"Correct! "+X[i][1]+".":"Not yet. Check the words and their order. Some words are distractors.";if(ok)speak(X[i][1]);award("trn"+i,ok?1:0)});
+
+/* break the flow */
+var F=["Welcome to WebWare.","I was delighted to receive the job offer.","I could start in a month’s time.","You’re a tough negotiator, Sarah!","I will provisionally offer you the bonus scheme."];
+function fexp(s){var r=[],c=0,i;for(i=0;i<s.length;i++){if(s[i]===" ")r[c-1]=1;else c++}return r}
+$("#fw").innerHTML=F.map(function(s,i){var ch=s.replace(/ /g,"").split("");return '<div class="card" id="fc'+i+'"><b class="ui">Sentence '+(i+1)+' of '+F.length+'</b><div class="row"><button type="button" data-a="l">Listen</button></div><div class="fl">'+ch.map(function(c,j){return '<button type="button" class="ch" data-a="t" aria-pressed="false" aria-label="'+c+', letter '+(j+1)+': add or remove a space after it">'+c+'</button>'}).join("")+'</div><div class="row"><button class="pri" type="button" data-a="c">Check answer</button><button type="button" data-a="r">Try again</button></div><div class="fb" id="ff'+i+'" aria-live="polite"></div></div>'}).join("");
+$("#fw").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var cd=b.closest(".card"),i=+cd.id.slice(2),a=b.dataset.a,ls=cd.querySelectorAll(".ch");
+ if(a==="l"){speak(F[i]);return}
+ if(a==="t"){cd.className="card";b.classList.remove("bad");b.classList.toggle("sp");b.setAttribute("aria-pressed",b.classList.contains("sp"));return}
+ if(a==="r"){ls.forEach(function(c){c.classList.remove("sp","bad");c.setAttribute("aria-pressed","false")});$("#ff"+i).textContent="";cd.className="card";return}
+ var ex=fexp(F[i]),bad=0;ls.forEach(function(c,j){var wrong=j<ls.length-1&&(!!ex[j])!==c.classList.contains("sp");c.classList.toggle("bad",wrong);if(wrong)bad++});
+ cd.className="card "+(bad?"no":"ok");$("#ff"+i).textContent=bad?"Not yet. "+bad+" letter"+(bad>1?"s":"")+" in red: the space is missing or in the wrong place.":"Correct! "+F[i];award("flow"+i,bad?0:1)});
+/* spell check toggle (off by default) */
+function setSpell(on){document.querySelectorAll("textarea,input[type=text]").forEach(function(el){var v=el.value;el.spellcheck=on;el.setAttribute("spellcheck",on?"true":"false");el.setAttribute("autocorrect",on?"on":"off");el.lang="en";if(on){el.value="";el.value=v}});$("#spellst").textContent=on?"(on)":"(off)"}
+$("#spell").checked=false;$("#spell").onchange=function(){setSpell(this.checked)};setSpell(false);
+/* legal notice */
+var lg=$("#legal");$("#legalbtn").onclick=function(){if(lg.showModal)lg.showModal();else lg.setAttribute("open","")};
+$("#legalx").onclick=function(){if(lg.close)lg.close();else lg.removeAttribute("open")};
+lg.addEventListener("click",function(e){if(e.target===lg&&lg.close)lg.close()});
+/* icons on media buttons */
+var IC={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',stop:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',listen:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>'};
+document.querySelectorAll("button").forEach(function(b){var t=b.textContent.trim(),k=t==="Stop"?"stop":t==="Listen"?"listen":/^Play/.test(t)?"play":null;if(k&&!b.querySelector(".ic"))b.insertAdjacentHTML("afterbegin",IC[k])});
+renderRes();
+</script>
+</body>
+</html>
