@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaphore Clock</title>
+<style>
+:root{--bg:#f6f4ef;--face:#ffffff;--ring:#1f2430;--hand:#1f2430;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--face:#1e2128;--ring:#eceae4;--hand:#eceae4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171c;--face:#1e2128;--ring:#eceae4;--hand:#eceae4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;min-height:100vh}
+#clock{position:relative;width:min(92vw,80vh,520px);aspect-ratio:1}
+#clock svg{position:absolute;inset:0;width:100%;height:100%}
+/* The hands are plain HTML elements, so the browser animates them on the graphics card
+   and they keep moving smoothly even when the page is busy. */
+.h{position:absolute;left:calc(50% - var(--w) / 2);width:var(--w);bottom:50%;height:var(--len);
+transform-origin:50% 100%;border-radius:999px;background:var(--hand);will-change:transform}
+.move{transition:transform 1.6s cubic-bezier(.5,0,.3,1)}
+#sec{--w:.75%;background:#d62828;bottom:43%;height:50%;transform-origin:50% 86%;animation:sweep 60s linear infinite}
+@keyframes sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.cap{position:absolute;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="clock">
+  <svg viewBox="0 0 400 400" role="img" aria-label="Clock face with hour, minute and seconds hands">
+    <circle cx="200" cy="200" r="190" fill="var(--face)" stroke="var(--ring)" stroke-width="6"/>
+    <g id="ticks"></g>
+  </svg>
+  <div class="h move" id="h0" style="--w:2.75%;--len:26%"></div>
+  <div class="h move" id="h1" style="--w:2.25%;--len:40%"></div>
+  <div class="h" id="sec"></div>
+  <div class="cap" style="left:47.5%;top:47.5%;width:5%;height:5%;background:var(--hand)"></div>
+  <div class="cap" style="left:48.75%;top:48.75%;width:2.5%;height:2.5%;background:#d62828"></div>
+</div>
+<script>
+// Semaphore arm positions as clock angles (degrees clockwise from 12)
+var ring = [180,225,270,315,0,45,90,135]; // 6, 7:30, 9, 10:30, 12, 1:30, 3, 4:30
+var pairs = {A:[0,1],B:[0,2],C:[0,3],D:[0,4],E:[0,5],F:[0,6],G:[0,7],H:[1,2],I:[1,3],J:[4,6],K:[1,4],L:[1,5],M:[1,6],N:[1,7],O:[2,3],P:[2,4],Q:[2,5],R:[2,6],S:[2,7],T:[3,4],U:[3,5],V:[4,7],W:[5,6],X:[5,7],Y:[3,6],Z:[6,7]};
+// Each letter is shown as a real clock time: the short hand is the hour hand, so it sits
+// between the numbers according to the minutes (e.g. 2:50 puts it just before the 3).
+var TIMES = {Y: [2, 50], Z: [4, 15]}; // times set by the teacher, as [hour, minute]
+function circ(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+function handsAt(h, m) { return [(h % 12) * 30 + m / 2, m * 6]; } // [hour hand, minute hand] in degrees
+function nearest(a, b) { // the real time whose hands come closest to the two semaphore arms
+  var best = null;
+  [[a, b], [b, a]].forEach(function (t) {
+    for (var h = 0; h < 12; h++) for (var m = 0; m < 60; m++) {
+      var e = circ(t[0], h * 30 + m / 2) + circ(t[1], m * 6);
+      if (!best || e < best.e - 1e-9) best = {e: e, h: h, m: m};
+    }
+  });
+  return [best.h, best.m];
+}
+var P = {};
+var rest = nearest(180, 180); P[" "] = handsAt(rest[0], rest[1]); // a space = both hands pointing down
+Object.keys(pairs).forEach(function (k) {
+  var t = TIMES[k] || nearest(ring[pairs[k][0]], ring[pairs[k][1]]);
+  P[k] = handsAt(t[0], t[1]);
+});
+// Word and interval come from the URL: #HELLO-5 (hash) or ?word=hello&interval=5 (query string)
+var WORD = "KUWAIT", PAUSE = 10000;
+function config() {
+  var q = new URLSearchParams(location.search), w = q.get("word"), s = q.get("interval");
+  var parts = decodeURIComponent(location.hash.slice(1)).toUpperCase().split("-");
+  if (/^\d+(\.\d+)?$/.test(parts[parts.length - 1])) s = parts.pop();
+  if (parts.join("")) w = parts.join(" ");
+  WORD = (w || "KUWAIT").toUpperCase().replace(/[^A-Z ]/g, "").replace(/ +/g, " ").trim() || "KUWAIT";
+  PAUSE = Math.max(2, parseFloat(s) || 10) * 1000;
+}
+// Face ticks
+var ticks = document.getElementById("ticks"), NS = "http://www.w3.org/2000/svg";
+for (var i = 0; i < 60; i++) {
+  var a = i * 6 * Math.PI / 180, big = i % 5 === 0, l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", 200 + Math.sin(a) * (big ? 160 : 168)); l.setAttribute("y1", 200 - Math.cos(a) * (big ? 160 : 168));
+  l.setAttribute("x2", 200 + Math.sin(a) * 178); l.setAttribute("y2", 200 - Math.cos(a) * 178);
+  l.setAttribute("stroke", "var(--ring)"); l.setAttribute("stroke-width", big ? 3 : 1); ticks.appendChild(l);
+}
+var hands = [document.getElementById("h0"), document.getElementById("h1")];
+var cur = [180, 180], idx = 0;
+function delta(from, to) { return ((to - from) % 360 + 540) % 360 - 180; }
+function apply() { hands.forEach(function (h, k) { h.style.transform = "rotate(" + cur[k] + "deg)"; }); }
+function go() {
+  var tg = P[WORD[idx]];
+  var d0 = delta(cur[0], tg[0]), d1 = delta(cur[1], tg[1]);
+  // the longer the journey, the longer it takes, so the hands always move at a similar, gentle speed
+  var dur = Math.min(0.8 + Math.max(Math.abs(d0), Math.abs(d1)) / 180 * 2.2, PAUSE / 1000 * 0.6);
+  hands.forEach(function (h) { h.style.transitionDuration = dur + "s"; });
+  cur[0] += d0; cur[1] += d1;
+  apply();
+  idx = (idx + 1) % WORD.length;
+}
+// Seconds hand: a CSS animation started at the right point of the minute, re-synced when the tab returns
+var sec = document.getElementById("sec");
+function syncSec() {
+  var d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000;
+  sec.style.animation = "none"; void sec.getBoundingClientRect();
+  sec.style.animation = "sweep 60s linear infinite"; sec.style.animationDelay = "-" + s + "s";
+}
+syncSec();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) syncSec(); });
+apply();
+var t0, timer;
+function start() {
+  clearTimeout(t0); clearInterval(timer); config(); idx = 0;
+  t0 = setTimeout(function () { go(); timer = setInterval(go, PAUSE); }, 1200);
+}
+window.addEventListener("hashchange", start);
+start();
+</script>
+</body>
+</html>
