@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaphore Clocks ×5</title>
+<style>
+:root{--bg:#f6f4ef;--face:#ffffff;--ring:#1f2430;--hand:#1f2430;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--face:#1e2128;--ring:#eceae4;--hand:#eceae4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171c;--face:#1e2128;--ring:#eceae4;--hand:#eceae4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px 8px;min-height:100vh}
+#clocks{display:flex;gap:1.2vw;justify-content:center;align-items:flex-start;width:100%}
+.cell{display:flex;flex-direction:column;align-items:center;gap:1.4vw;width:min(17vw,200px);flex:none}
+.ltr{font:700 clamp(20px,4.4vw,48px) Helvetica,Arial,sans-serif;color:#d62828;height:1.2em;line-height:1.2;visibility:hidden}
+body.letters .ltr{visibility:visible}
+.city{font:600 clamp(11px,1.9vw,20px) Helvetica,Arial,sans-serif;color:var(--hand);text-align:center;line-height:1.2}
+.clock{position:relative;width:100%;aspect-ratio:1;flex:none}
+.clock svg{position:absolute;inset:0;width:100%;height:100%}
+/* Hands are plain HTML elements so the browser animates them smoothly on the graphics card */
+.h{position:absolute;left:calc(50% - var(--w) / 2);width:var(--w);bottom:50%;height:var(--len);
+transform-origin:50% 100%;border-radius:999px;background:var(--hand);will-change:transform}
+.move{transition:transform 1.6s cubic-bezier(.5,0,.3,1)}
+.sec{--w:1%;background:#d62828;bottom:43%;height:50%;transform-origin:50% 86%;animation:sweep 60s linear infinite}
+@keyframes sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.cap{position:absolute;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="clocks"></div>
+<script>
+var N = 5;
+var CITIES = ["Brussels", "Sydney", "London", "New York", "Tokyo"]; // one name under each clock
+// Semaphore arm positions as clock angles (degrees clockwise from 12)
+var ring = [180,225,270,315,0,45,90,135]; // 6, 7:30, 9, 10:30, 12, 1:30, 3, 4:30
+var pairs = {A:[0,1],B:[0,2],C:[0,3],D:[0,4],E:[0,5],F:[0,6],G:[0,7],H:[1,2],I:[1,3],J:[4,6],K:[1,4],L:[1,5],M:[1,6],N:[1,7],O:[2,3],P:[2,4],Q:[2,5],R:[2,6],S:[2,7],T:[3,4],U:[3,5],V:[4,7],W:[5,6],X:[5,7],Y:[3,6],Z:[6,7]};
+// Each letter is a real clock time: the short hand is the hour hand and sits between the numbers
+var TIMES = {Y: [2, 50], Z: [4, 15]}; // set by the teacher, as [hour, minute]
+function circ(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+function handsAt(h, m) { return [(h % 12) * 30 + m / 2, m * 6]; } // [hour hand, minute hand]
+function nearest(a, b) { // the real time whose hands come closest to the two semaphore arms
+  var best = null;
+  [[a, b], [b, a]].forEach(function (t) {
+    for (var h = 0; h < 12; h++) for (var m = 0; m < 60; m++) {
+      var e = circ(t[0], h * 30 + m / 2) + circ(t[1], m * 6);
+      if (!best || e < best.e - 1e-9) best = {e: e, h: h, m: m};
+    }
+  });
+  return [best.h, best.m];
+}
+var P = {};
+var rest = nearest(180, 180); P[" "] = handsAt(rest[0], rest[1]); // unused clocks rest with both hands down
+Object.keys(pairs).forEach(function (k) {
+  var t = TIMES[k] || nearest(ring[pairs[k][0]], ring[pairs[k][1]]);
+  P[k] = handsAt(t[0], t[1]);
+});
+
+// Phrase and interval come from the URL: #HELLO-WORLD-10 (hash) or ?phrase=hello world&interval=10
+var STEPS = [], PAUSE = 10000;
+function config() {
+  var q = new URLSearchParams(location.search), ph = q.get("phrase") || q.get("word"), s = q.get("interval");
+  var parts = decodeURIComponent(location.hash.slice(1)).split("-").filter(Boolean);
+  if (parts.length && /^\d+(\.\d+)?$/.test(parts[parts.length - 1])) s = parts.pop();
+  if (parts.length) ph = parts.join(" ");
+  var words = (ph || "HELLO WORLD").toUpperCase().split(/[\s-]+/).map(function (w) { return w.replace(/[^A-Z]/g, ""); }).filter(Boolean);
+  if (!words.length) words = ["HELLO", "WORLD"];
+  PAUSE = Math.max(2, parseFloat(s) || 10) * 1000;
+  STEPS = [];
+  words.forEach(function (w) { // each word fills the clocks; long words continue in groups of five
+    for (var i = 0; i < w.length; i += N) {
+      var chunk = w.slice(i, i + N).split("");
+      while (chunk.length < N) chunk.push(" ");
+      STEPS.push(chunk);
+    }
+  });
+}
+
+// Build the five clocks
+var ticks = "";
+for (var i = 0; i < 60; i++) {
+  var a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 160 : 168;
+  ticks += '<line x1="' + (200 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (200 - Math.cos(a) * r1).toFixed(1) +
+    '" x2="' + (200 + Math.sin(a) * 178).toFixed(1) + '" y2="' + (200 - Math.cos(a) * 178).toFixed(1) +
+    '" stroke="var(--ring)" stroke-width="' + (big ? 4 : 1.5) + '"/>';
+}
+var html = '<svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" fill="var(--face)" stroke="var(--ring)" stroke-width="7"/>' + ticks + '</svg>' +
+  '<div class="h move" style="--w:3.6%;--len:26%"></div><div class="h move" style="--w:3%;--len:40%"></div><div class="h sec"></div>' +
+  '<div class="cap" style="left:46.5%;top:46.5%;width:7%;height:7%;background:var(--hand)"></div>' +
+  '<div class="cap" style="left:48.5%;top:48.5%;width:3%;height:3%;background:#d62828"></div>';
+var wrap = document.getElementById("clocks"), clocks = [];
+for (var k = 0; k < N; k++) {
+  var el = document.createElement("div"); el.className = "clock"; el.setAttribute("role", "img");
+  el.setAttribute("aria-label", "Clock " + (k + 1)); el.innerHTML = html;
+  var cell = document.createElement("div"); cell.className = "cell";
+  var lab = document.createElement("div"); lab.className = "city"; lab.textContent = CITIES[k];
+  var ltr = document.createElement("div"); ltr.className = "ltr";
+  cell.appendChild(ltr); cell.appendChild(el); cell.appendChild(lab); wrap.appendChild(cell);
+  var hs = el.querySelectorAll(".move");
+  clocks.push({hands: [hs[0], hs[1]], sec: el.querySelector(".sec"), ltr: ltr, cur: [180, 180]});
+}
+
+function delta(from, to) { return ((to - from) % 360 + 540) % 360 - 180; }
+function show(step) {
+  clocks.forEach(function (c, k) {
+    c.ltr.textContent = step[k] === " " ? "" : step[k];
+    var tg = P[step[k]], d0 = delta(c.cur[0], tg[0]), d1 = delta(c.cur[1], tg[1]);
+    // longer journeys take longer, so the hands always move at a similar, gentle speed
+    var dur = Math.min(0.8 + Math.max(Math.abs(d0), Math.abs(d1)) / 180 * 2.2, PAUSE / 1000 * 0.6);
+    c.cur[0] += d0; c.cur[1] += d1;
+    c.hands.forEach(function (h, j) { h.style.transitionDuration = dur + "s"; h.style.transform = "rotate(" + c.cur[j] + "deg)"; });
+  });
+}
+function syncSec() { // seconds hands: CSS animations started at the right point of the minute
+  var d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000;
+  clocks.forEach(function (c) {
+    c.sec.style.animation = "none"; void c.sec.getBoundingClientRect();
+    c.sec.style.animation = "sweep 60s linear infinite"; c.sec.style.animationDelay = "-" + s + "s";
+  });
+}
+syncSec();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) syncSec(); });
+clocks.forEach(function (c) { c.hands.forEach(function (h, j) { h.style.transform = "rotate(" + c.cur[j] + "deg)"; }); });
+
+var t0, timer, idx = 0;
+function next() { show(STEPS[idx]); idx = (idx + 1) % STEPS.length; }
+function start() {
+  clearTimeout(t0); clearInterval(timer); config(); idx = 0;
+  t0 = setTimeout(function () { next(); timer = setInterval(next, PAUSE); }, 1200);
+}
+document.addEventListener("keydown", function (e) { if (e.key === "#") document.body.classList.toggle("letters"); }); // # shows or hides the letters
+window.addEventListener("hashchange", start);
+start();
+</script>
+</body>
+</html>
