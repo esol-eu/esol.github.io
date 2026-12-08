@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASCII Selfie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9ecef;--panel:#f7f8f6;--ink:#1d2433;--mute:#5d6678;--line:#c9cfd8;--accent:#2f5bea;--accent-ink:#fff;--art-bg:#fbfbf8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--panel:#1d222b;--ink:#e8ebf1;--mute:#98a2b5;--line:#343b49;--accent:#7b9cff;--accent-ink:#0f1320;--art-bg:#10131a}}
+:root[data-theme="dark"]{--bg:#14171d;--panel:#1d222b;--ink:#e8ebf1;--mute:#98a2b5;--line:#343b49;--accent:#7b9cff;--accent-ink:#0f1320;--art-bg:#10131a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:52ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+video,#snap{width:100%;height:100%;object-fit:cover;display:block}
+#snap{display:none}
+.mirror{transform:scaleX(-1)}
+#count{position:absolute;inset:0;display:none;place-items:center;font-size:7rem;font-weight:800;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#cfd5e2;font-size:.95rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button,select,.btn{font:600 .95rem "Bricolage Grotesque",system-ui,sans-serif;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.art-wrap{background:var(--art-bg);border-radius:8px;border:1px solid var(--line);overflow:auto;aspect-ratio:4/3;display:grid;place-items:center}
+pre{margin:0;font:500 6px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:0;white-space:pre;color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:20px;font-size:.95rem}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mute);flex:1;min-width:130px}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--ink)}
+.status{min-height:1.4em;font-size:.85rem;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ASCII Selfie</h1>
+  <p class="sub">Take a photo with your camera and see yourself redrawn in text characters.</p>
+  <div class="grid">
+    <section class="panel" aria-label="Camera">
+      <div class="stage">
+        <video id="video" class="mirror" autoplay playsinline muted hidden></video>
+        <canvas id="snap"></canvas>
+        <div id="count" aria-live="assertive"></div>
+        <div id="msg">Camera is off. Press “Start camera” to begin.</div>
+      </div>
+      <div class="row">
+        <button id="start" class="primary">Start camera</button>
+        <button id="shoot" disabled>Take selfie</button>
+        <button id="retake" disabled>Retake</button>
+        <label class="btn" id="upLabel" style="display:none">Upload photo<input id="file" type="file" accept="image/*" capture="user" hidden></label>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </section>
+    <section class="panel" aria-label="ASCII preview">
+      <div class="art-wrap" id="artWrap"><div class="empty" id="empty">Your ASCII portrait will appear here.</div><pre id="art" hidden></pre></div>
+      <div class="row">
+        <label class="ctl">Detail: <span id="wv">90</span> characters wide
+          <input id="width" type="range" min="40" max="160" value="90"></label>
+        <label class="ctl">Style
+          <select id="ramp">
+            <option value=" .:-=+*#%@">Classic</option>
+            <option value=" .'`^,:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$">Detailed</option>
+            <option value=" ░▒▓█">Blocks</option>
+            <option value=" .oO0@">Simple</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="invert"> Invert</label>
+        <label class="chk"><input type="checkbox" id="contrast" checked> Boost contrast</label>
+        <label class="chk">Border <select id="border"><option value="none">None</option><option value="single" selected>Single line</option><option value="double">Double line</option><option value="round">Rounded</option><option value="hash">Hashes (#)</option><option value="star">Stars (*)</option><option value="dots">Dots (o)</option></select></label>
+        <button id="copy" disabled>Copy text</button>
+        <button id="save" disabled>Save .txt</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var video=$('video'),snap=$('snap'),msg=$('msg'),status=$('status'),art=$('art'),empty=$('empty'),artWrap=$('artWrap');
+  var stream=null,hasPhoto=false,lastText='';
+
+  function say(t){status.textContent=t}
+
+  $('start').onclick=async function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){noCam('This browser cannot open the camera.');return}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+      video.srcObject=stream;video.hidden=false;msg.style.display='none';
+      snap.style.display='none';hasPhoto=false;
+      $('shoot').disabled=false;$('start').disabled=true;say('Camera on. Get ready, then press Take selfie.');
+    }catch(e){
+      noCam(e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow it in your browser settings, or upload a photo instead.':'No camera found. You can upload a photo instead.');
+    }
+  };
+  function noCam(t){say(t);$('upLabel').style.display='inline-block';msg.textContent=t}
+
+  $('shoot').onclick=function(){
+    var n=3,c=$('count');$('shoot').disabled=true;c.style.display='grid';c.textContent=n;
+    var iv=setInterval(function(){
+      n--;
+      if(n>0){c.textContent=n;return}
+      clearInterval(iv);c.style.display='none';capture();
+    },800);
+  };
+
+  function capture(){
+    var w=video.videoWidth||640,h=video.videoHeight||480;
+    snap.width=w;snap.height=h;
+    var x=snap.getContext('2d');
+    x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(video,0,0,w,h);x.restore();
+    finishPhoto();
+  }
+
+  function finishPhoto(){
+    hasPhoto=true;snap.style.display='block';video.hidden=true;
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    $('retake').disabled=false;$('shoot').disabled=true;$('start').disabled=true;
+    say('Photo taken. Adjust the settings on the right.');render();
+  }
+
+  $('retake').onclick=function(){
+    hasPhoto=false;snap.style.display='none';$('retake').disabled=true;
+    $('start').disabled=false;$('start').click();
+  };
+
+  $('file').onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var img=new Image();
+    img.onload=function(){
+      var s=Math.min(1,1280/img.width);
+      snap.width=img.width*s;snap.height=img.height*s;
+      snap.getContext('2d').drawImage(img,0,0,snap.width,snap.height);
+      msg.style.display='none';URL.revokeObjectURL(img.src);finishPhoto();
+    };
+    img.src=URL.createObjectURL(f);
+  };
+
+  var BORDERS={single:['┌','┐','└','┘','─','│'],double:['╔','╗','╚','╝','═','║'],round:['╭','╮','╰','╯','─','│'],hash:['#','#','#','#','#','#'],star:['*','*','*','*','*','*'],dots:['o','o','o','o','o','o']};
+  function addBorder(txt,cols,style){
+    var b=BORDERS[style];if(!b)return txt;
+    var lines=txt.replace(/\n$/,'').split('\n'),bar=Array(cols+3).join(b[4]);
+    var o=[b[0]+bar+b[1]];
+    lines.forEach(function(l){o.push(b[5]+' '+l+' '+b[5])});
+    o.push(b[2]+bar+b[3]);return o.join('\n')+'\n';
+  }
+  function legacyCopy(t){
+    var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);
+    ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  function render(){
+    if(!hasPhoto)return;
+    var cols=+$('width').value,ramp=Array.from($('ramp').value),inv=$('invert').checked,boost=$('contrast').checked;
+    var ratio=snap.height/snap.width,rows=Math.max(1,Math.round(cols*ratio*0.5));
+    var t=document.createElement('canvas');t.width=cols;t.height=rows;
+    var tx=t.getContext('2d',{willReadFrequently:true});
+    tx.drawImage(snap,0,0,cols,rows);
+    var d=tx.getImageData(0,0,cols,rows).data,L=new Float32Array(cols*rows),lo=255,hi=0;
+    for(var i=0;i<L.length;i++){
+      var v=0.2126*d[i*4]+0.7152*d[i*4+1]+0.0722*d[i*4+2];L[i]=v;if(v<lo)lo=v;if(v>hi)hi=v;
+    }
+    var span=Math.max(1,hi-lo),out='';
+    for(var y=0;y<rows;y++){
+      for(var x=0;x<cols;x++){
+        var v=L[y*cols+x];
+        v=boost?(v-lo)/span:v/255;
+        if(!inv)v=1-v; // light areas get sparse characters on a light page
+        var idx=Math.min(ramp.length-1,Math.floor(v*ramp.length));
+        out+=ramp[idx];
+      }
+      out+='\n';
+    }
+    out=addBorder(out,cols,$('border').value);lastText=out;art.textContent=out;art.hidden=false;empty.style.display='none';
+    // size font so the art fills the panel width
+    var w=artWrap.clientWidth-8,fs=Math.max(3,Math.min(14,w/((cols+4)*0.6)));
+    art.style.fontSize=fs+'px';
+    $('copy').disabled=false;$('save').disabled=false;
+  }
+
+  ['width','ramp','invert','contrast','border'].forEach(function(id){
+    $(id).addEventListener('input',function(){$('wv').textContent=$('width').value;render()});
+  });
+  window.addEventListener('resize',render);
+
+  $('copy').onclick=async function(){
+    try{if(!legacyCopy(lastText)){await navigator.clipboard.writeText(lastText)}say('Copied to clipboard.')}
+    catch(e){
+      var r=document.createRange();r.selectNodeContents(art);var s=getSelection();s.removeAllRanges();s.addRange(r);
+      say('Text selected. Press Ctrl+C (or Cmd+C) to copy.');
+    }
+  };
+  $('save').onclick=function(){
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastText],{type:'text/plain'}));
+    a.download='ascii-selfie.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500);
+  };
+})();
+</script>
+</body>
+</html>
